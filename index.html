@@ -1,0 +1,1970 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elynote - Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&family=Roboto+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Light Theme */
+            --primary: #6d28d9;
+            --primary-light: #8b5cf6;
+            --primary-dark: #5b21b6;
+            --secondary: #10b981;
+            --text: #1f2937;
+            --text-light: #4b5563;
+            --text-lighter: #6b7280;
+            --bg: #f9fafb;
+            --bg-paper: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --radius: 10px;
+            --radius-lg: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 280px;
+            --header-height: 70px;
+        }
+
+        /* Dark Theme */
+        .dark-mode {
+            --primary: #8b5cf6;
+            --primary-light: #a78bfa;
+            --primary-dark: #7c3aed;
+            --secondary: #34d399;
+            --text: #e5e7eb;
+            --text-light: #d1d5db;
+            --text-lighter: #9ca3af;
+            --bg: #111827;
+            --bg-paper: #1f2937;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            transition: var(--transition-slow);
+        }
+
+        /* Typography */
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        /* App Container */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Welcome Modal */
+        .welcome-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 1;
+            transition: opacity 0.6s ease;
+        }
+
+        .welcome-modal.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .welcome-card {
+            background-color: var(--bg-paper);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 600px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            transform: scale(0.9);
+            opacity: 0;
+            animation: modalEntry 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes modalEntry {
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-message {
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+
+        .welcome-button {
+            padding: 1rem 2.5rem;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(107, 33, 182, 0.3);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(107, 33, 182, 0.4);
+        }
+
+        .welcome-button:active {
+            transform: translateY(0);
+        }
+
+        /* Ripple Effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.7);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-paper);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: var(--shadow-md);
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: var(--transition-slow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .close-sidebar {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-sidebar:hover {
+            color: var(--primary);
+            transform: rotate(90deg);
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu-item {
+            padding: 0.8rem 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .sidebar-menu-item:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--primary);
+        }
+
+        .sidebar-menu-item.active {
+            background-color: rgba(107, 33, 182, 0.1);
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .sidebar-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            font-size: 0.8rem;
+            color: var(--text-lighter);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 0;
+            transition: var(--transition-slow);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content.expanded {
+            margin-left: var(--sidebar-width);
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background-color: var(--bg-paper);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            transition: var(--transition-slow);
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            margin-right: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .menu-toggle:hover {
+            color: var(--primary);
+        }
+
+        .header-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            flex: 1;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .header-action {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: transparent;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .header-action:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--primary);
+        }
+
+        .header-action .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            position: absolute;
+            top: 100%;
+            right: 2rem;
+            width: 300px;
+            background-color: var(--bg-paper);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            padding: 1rem;
+            z-index: 80;
+            opacity: 0;
+            transform: translateY(-20px);
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .search-bar.active {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--radius);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text);
+            background-color: var(--bg);
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(107, 33, 182, 0.2);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 2rem;
+            transition: var(--transition-slow);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .content-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Notes Grid */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .note-card {
+            background-color: var(--bg-paper);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .note-card.pinned {
+            border-left: 4px solid var(--primary);
+        }
+
+        .note-thumbnail {
+            height: 150px;
+            background-size: cover;
+            background-position: center;
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .note-card-header {
+            padding: 1.5rem 1.5rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .note-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .note-date {
+            font-size: 0.8rem;
+            color: var(--text-lighter);
+            margin-bottom: 1rem;
+        }
+
+        .note-content {
+            padding: 0 1.5rem 1.5rem;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .note-actions {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .note-card:hover .note-actions {
+            opacity: 1;
+        }
+
+        .note-action {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .note-action:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+            color: var(--primary);
+        }
+
+        .empty-notes {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 5rem;
+            color: var(--text-lighter);
+        }
+
+        .empty-notes-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-light);
+            opacity: 0.5;
+        }
+
+        /* Editor */
+        .editor-container {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            background-color: var(--bg-paper);
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .editor-container.active {
+            display: flex;
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .editor-title-input {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            border: none;
+            outline: none;
+            width: 100%;
+            color: var(--text);
+            background: transparent;
+            padding: 0.5rem 0;
+            transition: var(--transition);
+        }
+
+        .editor-title-input::placeholder {
+            color: var(--text-lighter);
+            opacity: 0.5;
+        }
+
+        .editor-title-input:focus {
+            outline: none;
+        }
+
+        .editor-toolbar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .editor-button {
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            background-color: transparent;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .editor-button:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--primary);
+        }
+
+        .editor-button.active {
+            background-color: rgba(107, 33, 182, 0.1);
+            color: var(--primary);
+        }
+
+        .editor-content {
+            flex: 1;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--text);
+            padding: 1rem;
+            border: none;
+            outline: none;
+            resize: none;
+            background: transparent;
+            min-height: 60vh;
+            transition: var(--transition);
+        }
+
+        .editor-content:focus {
+            outline: none;
+        }
+
+        .editor-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .editor-word-count {
+            font-size: 0.9rem;
+            color: var(--text-lighter);
+        }
+
+        .editor-save-button {
+            padding: 0.8rem 2rem;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(107, 33, 182, 0.3);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .editor-save-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(107, 33, 182, 0.4);
+        }
+
+        .editor-save-button:active {
+            transform: translateY(0);
+        }
+
+        /* Story Reader */
+        .story-container {
+            flex: 1;
+            display: none;
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .story-container.active {
+            display: block;
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .story-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .story-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .story-author {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+
+        .story-progress {
+            height: 4px;
+            background-color: rgba(0, 0, 0, 0.05);
+            border-radius: 2px;
+            margin-bottom: 3rem;
+            overflow: hidden;
+        }
+
+        .story-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .story-content {
+            font-family: 'Merriweather', serif;
+            line-height: 1.9;
+            font-size: 1.1rem;
+            color: var(--text);
+            margin-bottom: 4rem;
+        }
+
+        .story-chapter {
+            font-size: 1.8rem;
+            margin: 3rem 0 1.5rem;
+            color: var(--text);
+            font-weight: 600;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .story-chapter:before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.5em;
+            height: 1em;
+            width: 5px;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+            border-radius: 5px;
+        }
+
+        .story-text {
+            margin-bottom: 2rem;
+            text-align: justify;
+            hyphens: auto;
+        }
+
+        .story-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .story-text p:first-of-type:first-letter {
+            font-size: 4rem;
+            font-weight: 700;
+            float: left;
+            line-height: 0.8;
+            margin-right: 0.5rem;
+            color: var(--primary);
+            margin-top: 0.5rem;
+        }
+
+        .story-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3rem;
+        }
+
+        .story-nav-button {
+            padding: 0.8rem 2rem;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(107, 33, 182, 0.3);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .story-nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(107, 33, 182, 0.4);
+        }
+
+        .story-nav-button:active {
+            transform: translateY(0);
+        }
+
+        .story-nav-button:disabled {
+            background: var(--text-lighter);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            z-index: 80;
+            border: none;
+        }
+
+        .fab:hover {
+            transform: translateY(-5px) rotate(90deg);
+            box-shadow: 0 15px 30px rgba(107, 33, 182, 0.4);
+        }
+
+        .fab:active {
+            transform: translateY(-2px) rotate(45deg);
+        }
+
+        /* Tags */
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tag {
+            background-color: rgba(107, 33, 182, 0.1);
+            color: var(--primary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--bg-paper);
+            color: var(--text);
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.hide {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-50%) translateY(20px);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        .toast-icon {
+            font-size: 1.2rem;
+        }
+
+        .toast.success .toast-icon {
+            color: var(--secondary);
+        }
+
+        .toast.error .toast-icon {
+            color: #ef4444;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-content.expanded {
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 0 1rem;
+            }
+
+            .header-title {
+                font-size: 1.5rem;
+            }
+
+            .content-area {
+                padding: 1.5rem;
+            }
+
+            .editor-container, .story-container {
+                padding: 1.5rem;
+            }
+
+            .editor-title-input {
+                font-size: 1.8rem;
+            }
+
+            .story-title {
+                font-size: 2rem;
+            }
+
+            .story-content {
+                font-size: 1rem;
+                line-height: 1.8;
+            }
+
+            .story-chapter {
+                font-size: 1.5rem;
+            }
+
+            .story-text p:first-of-type:first-letter {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            :root {
+                --sidebar-width: 85%;
+            }
+
+            .welcome-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .welcome-title {
+                font-size: 2rem;
+            }
+
+            .header-title {
+                font-size: 1.3rem;
+            }
+
+            .editor-header, .editor-footer {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .editor-save-button, .story-nav-button {
+                width: 100%;
+            }
+
+            .story-navigation {
+                flex-direction: column-reverse;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Modal -->
+    <div class="welcome-modal" id="welcomeModal">
+        <div class="welcome-card">
+            <h1 class="welcome-title">Elynote</h1>
+            <p class="welcome-message">WEBSITE INI BARU DIKEMBANGKAN, JANGAN BERHARAP BANYAK</p>
+            <button class="welcome-button" id="welcomeButton">
+                Saya sudah membaca
+            </button>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">Menu</h2>
+                <button class="close-sidebar" id="closeSidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="sidebar-content">
+                <div class="sidebar-section">
+                    <h3 class="sidebar-section-title">Koleksi</h3>
+                    <ul class="sidebar-menu">
+                        <li class="sidebar-menu-item active" id="allNotesBtn">
+                            <i class="fas fa-book-open"></i> Semua Catatan
+                        </li>
+                        <li class="sidebar-menu-item" id="favoritesBtn">
+                            <i class="fas fa-star"></i> Favorit
+                        </li>
+                        <li class="sidebar-menu-item" id="tagsBtn">
+                            <i class="fas fa-tags"></i> Berdasarkan Tag
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-section">
+                    <h3 class="sidebar-section-title">Cerita</h3>
+                    <ul class="sidebar-menu">
+                        <li class="sidebar-menu-item" data-story="1">
+                            <i class="fas fa-book"></i> Sebelum Aku Pulang
+                        </li>
+                        <li class="sidebar-menu-item" data-story="2">
+                            <i class="fas fa-book"></i> Misteri Kota Tua
+                        </li>
+                        <li class="sidebar-menu-item" data-story="3">
+                            <i class="fas fa-book"></i> Petualangan di Bulan
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-section">
+                    <h3 class="sidebar-section-title">Pengaturan</h3>
+                    <ul class="sidebar-menu">
+                        <li class="sidebar-menu-item" id="settingsBtn">
+                            <i class="fas fa-cog"></i> Pengaturan
+                        </li>
+                        <li class="sidebar-menu-item">
+                            <i class="fas fa-moon"></i> Mode Gelap
+                            <label class="dark-mode-toggle">
+                                <input type="checkbox" class="dark-mode-checkbox" id="darkModeToggle">
+                                <span class="dark-mode-slider"></span>
+                                <span class="dark-mode-icon sun"><i class="fas fa-sun"></i></span>
+                                <span class="dark-mode-icon moon"><i class="fas fa-moon"></i></span>
+                            </label>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                Elynote v1.0.0 • Hari Senin App
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header -->
+            <header class="header">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="header-title">Elynote</h1>
+                <div class="header-actions">
+                    <button class="header-action" id="searchButton">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="header-action" id="notificationsButton">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Search Bar -->
+            <div class="search-bar" id="searchBar">
+                <input type="text" class="search-input" placeholder="Cari catatan..." id="searchInput">
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area" id="contentArea">
+                <div class="content-header">
+                    <h2 class="content-title" id="contentTitle">Catatan Saya</h2>
+                    <div class="content-actions">
+                        <button class="editor-button" id="sortButton" title="Urutkan">
+                            <i class="fas fa-sort-amount-down"></i>
+                        </button>
+                        <button class="editor-button" id="filterButton" title="Filter">
+                            <i class="fas fa-filter"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="notes-grid" id="notesGrid">
+                    <!-- Notes will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Editor Container -->
+            <div class="editor-container" id="editorContainer">
+                <div class="editor-header">
+                    <input type="text" class="editor-title-input" id="editorTitle" placeholder="Judul Catatan">
+                    <div class="editor-toolbar">
+                        <button class="editor-button" title="Bold" data-command="bold" id="boldButton">
+                            <i class="fas fa-bold"></i>
+                        </button>
+                        <button class="editor-button" title="Italic" data-command="italic" id="italicButton">
+                            <i class="fas fa-italic"></i>
+                        </button>
+                        <button class="editor-button" title="Underline" data-command="underline" id="underlineButton">
+                            <i class="fas fa-underline"></i>
+                        </button>
+                        <button class="editor-button" title="List" data-command="insertUnorderedList" id="listButton">
+                            <i class="fas fa-list-ul"></i>
+                        </button>
+                        <button class="editor-button" title="Link" data-command="createLink" id="linkButton">
+                            <i class="fas fa-link"></i>
+                        </button>
+                        <button class="editor-button" title="Image" id="insertImageBtn">
+                            <i class="fas fa-image"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="editor-content" id="editorContent" contenteditable="true" placeholder="Mulai menulis di sini..."></div>
+                <div class="editor-footer">
+                    <div class="editor-word-count" id="wordCount">0 kata</div>
+                    <button class="editor-save-button" id="saveButton">
+                        <i class="fas fa-save"></i> Simpan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Story Container -->
+            <div class="story-container" id="storyContainer">
+                <div class="story-header">
+                    <h1 class="story-title" id="storyTitle">Judul Cerita</h1>
+                    <div class="story-author" id="storyAuthor">Penulis</div>
+                    <div class="story-progress">
+                        <div class="story-progress-bar" id="storyProgress"></div>
+                    </div>
+                </div>
+                <div class="story-content" id="storyContent">
+                    <!-- Story content will be loaded here -->
+                </div>
+                <div class="story-navigation">
+                    <button class="story-nav-button" id="prevChapter">
+                        <i class="fas fa-arrow-left"></i> Sebelumnya
+                    </button>
+                    <button class="story-nav-button" id="nextChapter">
+                        Selanjutnya <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Floating Action Button -->
+        <button class="fab" id="fabButton">
+            <i class="fas fa-plus"></i>
+        </button>
+
+        <!-- Toast Notification -->
+        <div class="toast" id="toast">
+            <i class="fas fa-check-circle toast-icon"></i>
+            <div class="toast-message" id="toastMessage">Catatan disimpan!</div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const welcomeModal = document.getElementById('welcomeModal');
+        const welcomeButton = document.getElementById('welcomeButton');
+        const sidebar = document.getElementById('sidebar');
+        const closeSidebar = document.getElementById('closeSidebar');
+        const menuToggle = document.getElementById('menuToggle');
+        const mainContent = document.getElementById('mainContent');
+        const contentArea = document.getElementById('contentArea');
+        const contentTitle = document.getElementById('contentTitle');
+        const notesGrid = document.getElementById('notesGrid');
+        const fabButton = document.getElementById('fabButton');
+        const editorContainer = document.getElementById('editorContainer');
+        const editorTitle = document.getElementById('editorTitle');
+        const editorContent = document.getElementById('editorContent');
+        const saveButton = document.getElementById('saveButton');
+        const wordCount = document.getElementById('wordCount');
+        const storyContainer = document.getElementById('storyContainer');
+        const storyTitle = document.getElementById('storyTitle');
+        const storyAuthor = document.getElementById('storyAuthor');
+        const storyContent = document.getElementById('storyContent');
+        const storyProgress = document.getElementById('storyProgress');
+        const prevChapter = document.getElementById('prevChapter');
+        const nextChapter = document.getElementById('nextChapter');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const searchButton = document.getElementById('searchButton');
+        const searchBar = document.getElementById('searchBar');
+        const searchInput = document.getElementById('searchInput');
+        const allNotesBtn = document.getElementById('allNotesBtn');
+        const favoritesBtn = document.getElementById('favoritesBtn');
+        const tagsBtn = document.getElementById('tagsBtn');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const insertImageBtn = document.getElementById('insertImageBtn');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const sortButton = document.getElementById('sortButton');
+        const filterButton = document.getElementById('filterButton');
+        const notificationsButton = document.getElementById('notificationsButton');
+        const boldButton = document.getElementById('boldButton');
+        const italicButton = document.getElementById('italicButton');
+        const underlineButton = document.getElementById('underlineButton');
+        const listButton = document.getElementById('listButton');
+        const linkButton = document.getElementById('linkButton');
+
+        // App State
+        let currentNoteId = null;
+        let currentStoryId = null;
+        let currentChapter = 1;
+        let notes = [];
+        let darkMode = false;
+        let filteredNotes = [];
+        let viewMode = 'all'; // 'all', 'favorites', 'tags'
+        let sortOrder = 'newest'; // 'newest', 'oldest'
+        let showPinnedOnly = false;
+
+        // Enhanced Stories Data
+        const stories = {
+            1: {
+                title: "Sebelum Aku Pulang",
+                author: "Penulis: Pratama Aja",
+                chapters: 3,
+                content: [
+                    {
+                        title: "Bab 1: Masuk ke Hutan",
+                        text: `Hari itu, matahari bersinar terang ketika Rina memutuskan untuk menjelajahi hutan di belakang rumahnya. Dia selalu penasaran dengan suara-suara aneh yang sering terdengar dari sana. Dengan membawa tas kecil berisi bekal, Rina melangkah dengan hati-hati di antara pepohonan yang tinggi.
+
+                        Udara di dalam hutan terasa lebih dingin dan segar. Sinar matahari hanya bisa menembus kanopi daun-daun lebat dalam bentuk berkas-berkas cahaya yang indah. Rina mengeluarkan buku catatannya dan mulai mencoret-coret beberapa sketsa pemandangan yang dia lihat.
+                        
+                        "Aku harus ingat jalan pulang," gumam Rina sambil menandai pohon-pohon tertentu dengan kapur. Dia terus berjalan lebih dalam, mengikuti suara gemericik air yang mungkin berasal dari sungai kecil.`
+                    },
+                    {
+                        title: "Bab 2: Pertemuan Ajaib",
+                        text: `Tiba-tiba, Rina mendengar suara gemerisik di semak-semak. Jantungnya berdebar kencang. Perlahan, dia mendekati sumber suara itu. Betapa terkejutnya dia ketika melihat seekor kelinci putih dengan mata merah menyala sedang terjebak di akar pohon. Kelinci itu tampak ketakutan.
+
+                        "Jangan takut, aku tidak akan menyakitimu," kata Rina dengan suara lembut sambil berjongkok mendekati kelinci itu. Dengan hati-hati, dia mulai melepaskan akar yang melilit kaki kelinci. Proses ini memakan waktu beberapa menit karena Rina tidak ingin melukai hewan kecil itu.
+                        
+                        Ketika kelinci itu akhirnya bebas, dia tidak langsung lari seperti yang Rina harapkan. Sebaliknya, dia berdiri diam sambil menatap Rina dengan matanya yang merah terang. Kemudian, sesuatu yang ajaib terjadi.`
+                    },
+                    {
+                        title: "Bab 3: Pintu Rahasia",
+                        text: `Dengan hati-hati, Rina membebaskan kelinci itu. Ajaibnya, kelinci itu bisa berbicara! "Terima kasih telah menyelamatkanku," kata kelinci itu dengan suara yang lembut namun jelas. Rina hampir tidak percaya apa yang baru saja dia dengar.
+
+                        "Sebagai balasannya, aku akan menunjukkan sesuatu yang istimewa," lanjut kelinci itu sambil melompat ke arah semak-semak lebat. Rina mengikutinya dengan penuh rasa ingin tahu. Kelinci itu membawa Rina ke sebuah pintu kecil tersembunyi di balik semak besar. Pintu itu hanya setinggi lutut Rina, dengan engsel berkarat dan gembok berbentuk hati.
+                        
+                        "Apa yang ada di balik pintu ini?" tanya Rina penasaran. Kelinci itu hanya tersenyum misterius sebelum menghilang dalam sekejap mata, meninggalkan Rina sendirian dengan pintu kecil yang aneh itu.`
+                    }
+                ]
+            },
+            2: {
+                title: "Misteri Kota Tua",
+                author: "Penulis: Pratama Aja",
+                chapters: 4,
+                content: [
+                    {
+                        title: "Bab 1: Kedatangan",
+                        text: `Kota tua itu telah ditinggalkan selama puluhan tahun. Menurut legenda, semua penduduknya menghilang dalam satu malam tanpa jejak. Ardi, seorang peneliti paranormal, memutuskan untuk mengungkap kebenaran di balik misteri ini.
+
+                        Dengan membawa peralatan investigasi lengkap, Ardi tiba di pinggiran kota saat matahari mulai terbenam. Langit berwarna jingga kemerahan memberikan siluet menakutkan pada bangunan-bangunan tua yang sudah rusak. Angin berhembus pelan, membawa suara gemerisik daun kering yang seolah berbisik tentang rahasia kota ini.
+                        
+                        "Aku harus menemukan tempat bermalam dulu," gumam Ardi sambil mengamati peta kota tua itu. Dia memutuskan untuk menggunakan balai kota sebagai markas sementara karena bangunannya masih terlihat kokoh dibanding yang lain.`
+                    },
+                    {
+                        title: "Bab 2: Penemuan Aneh",
+                        text: `Saat memasuki kota, Ardi merasakan hawa dingin yang aneh meskipun cuaca sedang panas terik. Dia mulai mendokumentasikan setiap bangunan yang dia lewati. Di balik jendela toko tua, dia melihat bayangan seseorang bergerak. Tapi ketika dia mendekat, tidak ada siapa-siapa.
+
+                        "Pasti hanya imajinasiku," kata Ardi mencoba meyakinkan diri sendiri. Namun, semakin dalam dia masuk ke pusat kota, perasaan diawasi semakin kuat. Di sebuah rumah dengan pagar putih yang sudah kusam, Ardi menemukan sesuatu yang mengejutkan - meja makan masih tertata rapi dengan piring berisi makanan yang sudah membusuk, seolah-olah penduduknya pergi di tengah makan malam.
+                        
+                        Yang lebih aneh lagi, jam dinding di rumah itu masih berdetak, menunjukkan pukul 11:45. Ardi mengecek arlojinya - juga menunjukkan 11:45, padahal seharusnya sudah sore hari. "Ini tidak mungkin," bisiknya sambil merasakan bulu kuduknya berdiri.`
+                    },
+                    {
+                        title: "Bab 3: Ritual Misterius",
+                        text: `Malam tiba dengan cepat. Ardi mendirikan tenda di alun-alun kota. Tengah malam, dia terbangun oleh suara langkah kaki. Ketika dia keluar, dia melihat sekelompok orang berpakaian kuno berjalan seperti dalam trans. Mereka bergerak menuju gereja tua di ujung jalan.
+
+                        Dengan hati-hati, Ardi mengikuti mereka. Di dalam gereja, dia menyaksikan ritual aneh. Para peserta berdiri melingkari simbol aneh yang digambar di lantai, sambil bergumam dalam bahasa yang tidak Ardi kenal. Lilin-lilin menyala dengan api berwarna kebiruan, memberikan pencahayaan yang menyeramkan pada wajah-wajah pucat mereka.
+                        
+                        Tiba-tiba, semua orang menoleh ke arah Ardi secara bersamaan. Seorang wanita tua dengan gaun panjang abu-abu melangkah maju. "Kami telah menunggamu," katanya dengan suara serak. Ardi merasa tubuhnya kaku, tidak bisa bergerak. Ruangan mulai berputar...`
+                    },
+                    {
+                        title: "Bab 4: Kebenaran Terungkap",
+                        text: `Ketika Ardi sadar kembali, dia menemukan dirinya berada di tengah lingkaran simbol aneh itu. Wanita tua itu berdiri di hadapannya, memegang sebuah buku tua berisi tulisan tangan.
+
+                        "Kota ini terjebak dalam waktu," jelas wanita itu. "Kami melakukan ritual untuk membebaskan diri, tetapi butuh orang dari luar untuk menyelesaikannya." Dia menunjukkan halaman terakhir buku itu - sebuah ramalan tentang kedatangan Ardi.
+                        
+                        Ardi menyadari bahwa dialah kunci untuk memecahkan kutukan ini. Dengan bimbingan wanita tua itu, dia mempelajari ritual penyelesaian. Saat bulan tepat di atas kepala, Ardi mengucapkan kata-kata terakhir ritual tersebut. Kilatan cahaya menyilaukan memenuhi ruangan, dan ketika Ardi membuka matanya kembali...`
+                    }
+                ]
+            },
+            3: {
+                title: "Perjalanan ke Bulan",
+                author: "Penulis: Pratama Aja",
+                chapters: 5,
+                content: [
+                    {
+                        title: "Bab 1: Misi Pertama",
+                        text: `Tahun 2150, manusia telah membangun koloni permanen di Bulan. Aku, Kira, adalah salah satu ilmuwan yang ditugaskan untuk meneliti kemungkinan terraforming. Ini adalah misi pertamaku ke luar angkasa.
+
+                        Peluncuran berjalan lancar. Setelah tiga hari dalam perjalanan, kami akhirnya mendekati Bulan. Melihat Bumi dari kejauhan melalui jendela pesawat adalah pengalaman yang sulit diungkapkan dengan kata-kata - sebuah bola biru pucat yang indah, mengambang di kegelapan abadi.
+                        
+                        "Persiapan pendaratan dimulai," suara kapten pesawat menggelegar melalui interkom. Jantungku berdebar kencang ketika pesawat mulai memasuki orbit bulan. Dalam hitungan menit, aku akan menginjakkan kaki di permukaan bulan untuk pertama kalinya.`
+                    },
+                    {
+                        title: "Bab 2: Kehidupan di Bulan",
+                        text: `Pesawat antariksa Orion membawaku dan tim menuju stasiun bulan. Saat mendekati permukaan bulan, pemandangannya sungguh menakjubkan. Kota-kota kubah berkilauan di bawah sinar matahari yang terang, dikelilingi oleh lanskap bulan yang tandus namun indah.
+
+                        Hari pertama di bulan sungguh melelahkan karena adaptasi gravitasi. Berat badanku hanya seperenam dari di Bumi, membuat setiap langkah terasa seperti melayang. Aku bertemu dengan Dr. Elara, kepala proyek terraforming - seorang wanita berusia 50-an dengan energi yang tak pernah habis.
+                        
+                        "Kami menemukan sesuatu yang akan mengubah segalanya," katanya dengan mata berbinar sebelum mengajakku tur laboratorium utama. Aku tidak sabar untuk mengetahui apa penemuan besar itu.`
+                    },
+                    {
+                        title: "Bab 3: Penemuan Mengejutkan",
+                        text: `Dr. Elara membawaku ke laboratorium rahasia di bawah permukaan bulan. Ruangan besar itu dipenuhi oleh peralatan canggih dan layar holografik. Di tengah ruangan, berdiri struktur kristal raksasa setinggi 3 meter yang memancarkan cahaya kebiruan lembut.
+
+                        "Kami menemukan ini dua minggu lalu saat melakukan pengeboran inti," jelas Dr. Elara. Yang lebih mengejutkan, kristal itu tampak seperti buatan makhluk cerdas - dengan pola geometris sempurna yang mustahil terbentuk secara alami.
+                        
+                        Analisis awal menunjukkan usia kristal itu lebih dari satu miliar tahun - jauh sebelum kehidupan kompleks muncul di Bumi. "Ini bukti bahwa kita tidak sendirian di alam semesta," bisikku, merasakan betapa kecilnya manusia di tengah luasnya kosmos.`
+                    },
+                    {
+                        title: "Bab 4: Pesan dari Masa Lalu",
+                        text: `Malam itu, aku terbangun oleh suara aneh - seperti nyanyian yang berasal dari kristal itu. Suaranya memanggilku, menarikku kembali ke laboratorium bawah tanah. Aku berjalan dalam keadaan setengah sadar, mengikuti panggilan itu.
+
+                        Ketika aku menyentuh kristal itu, visi aneh membanjiri pikiranku. Aku melihat peradaban maju yang pernah menghuni tata surya kita - makhluk-makhluk tinggi dengan kulit kebiruan, membangun kota-kota megah di Mars, Venus, dan bulan-bulan Jupiter.
+                        
+                        Mereka meninggalkan kristal-kristal ini sebagai perpustakaan pengetahuan dan... peringatan. Ada bahaya yang akan datang dari luar tata surya, sesuatu yang membuat mereka menghilang tanpa jejak. Aku melihat gambaran samar tentang sesuatu yang besar dan gelap mendekati Bumi...`
+                    },
+                    {
+                        title: "Bab 5: Tugas Baru",
+                        text: `Ketika visi itu berakhir, aku menemukan dirinya terjatuh di lantai laboratorium, dengan Dr. Elara dan tim keamanan berdiri di sekitarku dengan wajah khawatir.
+
+                        "Kau menghilang selama tiga hari!" teriak Dr. Elara. Aku terkejut - bagiku, seolah hanya beberapa menit telah berlalu. Aku menceritakan semua yang kulihat dalam visi itu. Mereka awalnya skeptis, sampai aku memberikan detail arsitektur dan teknologi peradaban kuno itu yang tidak mungkin aku ketahui sebelumnya.
+                        
+                        Sekarang, misi kami berubah. Kita harus menemukan kristal-kristal lain dan memecahkan pesan lengkap mereka sebelum ancaman itu tiba. Perjalanan panjang baru saja dimulai...`
+                    }
+                ]
+            }
+        };
+
+        // Initialize the app
+        function initApp() {
+            // Check if welcome has been shown before
+            const hasSeenWelcome = localStorage.getItem('hasSeenWelcome');
+            
+            if (hasSeenWelcome) {
+                welcomeModal.classList.add('hidden');
+                setTimeout(() => {
+                    welcomeModal.style.display = 'none';
+                    loadApp();
+                }, 600);
+            } else {
+                welcomeModal.style.display = 'flex';
+            }
+
+            // Set up event listeners
+            setupEventListeners();
+        }
+
+        // Load the main app
+        function loadApp() {
+            // Load saved notes
+            loadNotes();
+
+            // Check for dark mode preference
+            checkDarkModePreference();
+
+            // Show main content
+            mainContent.style.display = 'block';
+        }
+
+        // Set up all event listeners
+        function setupEventListeners() {
+            // Welcome button with ripple effect
+            welcomeButton.addEventListener('click', function(e) {
+                createRippleEffect(e, this);
+                localStorage.setItem('hasSeenWelcome', 'true');
+                welcomeModal.classList.add('hidden');
+                setTimeout(() => {
+                    welcomeModal.style.display = 'none';
+                    loadApp();
+                }, 600);
+            });
+
+            // Menu toggle
+            menuToggle.addEventListener('click', toggleSidebar);
+            closeSidebar.addEventListener('click', toggleSidebar);
+
+            // FAB button with ripple effect
+            fabButton.addEventListener('click', function(e) {
+                createRippleEffect(e, this);
+                createNewNote();
+            });
+
+            // Save button with ripple effect
+            saveButton.addEventListener('click', function(e) {
+                createRippleEffect(e, this);
+                saveNote();
+            });
+
+            // Editor content events
+            editorContent.addEventListener('input', updateWordCount);
+
+            // Formatting buttons
+            boldButton.addEventListener('click', () => {
+                document.execCommand('bold', false, null);
+                boldButton.classList.toggle('active');
+                editorContent.focus();
+            });
+
+            italicButton.addEventListener('click', () => {
+                document.execCommand('italic', false, null);
+                italicButton.classList.toggle('active');
+                editorContent.focus();
+            });
+
+            underlineButton.addEventListener('click', () => {
+                document.execCommand('underline', false, null);
+                underlineButton.classList.toggle('active');
+                editorContent.focus();
+            });
+
+            listButton.addEventListener('click', () => {
+                document.execCommand('insertUnorderedList', false, null);
+                listButton.classList.toggle('active');
+                editorContent.focus();
+            });
+
+            linkButton.addEventListener('click', () => {
+                const url = prompt('Masukkan URL:');
+                if (url) {
+                    document.execCommand('createLink', false, url);
+                    linkButton.classList.toggle('active');
+                }
+                editorContent.focus();
+            });
+
+            // Insert image button
+            insertImageBtn.addEventListener('click', () => {
+                const url = prompt('Masukkan URL gambar:');
+                if (url) {
+                    document.execCommand('insertHTML', false, `<img src="${url}" style="max-width:100%; border-radius:8px; margin:1rem 0;">`);
+                    editorContent.focus();
+                }
+            });
+
+            // Story navigation
+            prevChapter.addEventListener('click', () => {
+                if (currentChapter > 1) {
+                    currentChapter--;
+                    loadStoryChapter(currentStoryId, currentChapter);
+                }
+            });
+
+            nextChapter.addEventListener('click', () => {
+                if (currentStoryId && currentChapter < stories[currentStoryId].chapters) {
+                    currentChapter++;
+                    loadStoryChapter(currentStoryId, currentChapter);
+                }
+            });
+
+            // Story menu items
+            document.querySelectorAll('.sidebar-menu-item[data-story]').forEach(item => {
+                item.addEventListener('click', () => {
+                    const storyId = parseInt(item.getAttribute('data-story'));
+                    loadStory(storyId);
+                    toggleSidebar();
+                });
+            });
+
+            // Navigation menu items
+            allNotesBtn.addEventListener('click', () => {
+                viewMode = 'all';
+                updateActiveMenuItem(allNotesBtn);
+                updateContentTitle('Catatan Saya');
+                loadNotes();
+                showNotesGrid();
+                toggleSidebar();
+            });
+
+            favoritesBtn.addEventListener('click', () => {
+                viewMode = 'favorites';
+                updateActiveMenuItem(favoritesBtn);
+                updateContentTitle('Catatan Favorit');
+                loadNotes();
+                showNotesGrid();
+                toggleSidebar();
+            });
+
+            tagsBtn.addEventListener('click', () => {
+                viewMode = 'tags';
+                updateActiveMenuItem(tagsBtn);
+                updateContentTitle('Catatan dengan Tag');
+                loadNotes();
+                showNotesGrid();
+                toggleSidebar();
+            });
+
+            settingsBtn.addEventListener('click', () => {
+                showToast('Pengaturan belum tersedia', 'error');
+                toggleSidebar();
+            });
+
+            // Search functionality
+            searchButton.addEventListener('click', toggleSearch);
+            searchInput.addEventListener('input', searchNotes);
+
+            // Sort button
+            sortButton.addEventListener('click', toggleSortOrder);
+
+            // Filter button
+            filterButton.addEventListener('click', togglePinnedFilter);
+
+            // Notifications button
+            notificationsButton.addEventListener('click', () => {
+                showToast('Fitur notifikasi belum tersedia', 'error');
+            });
+
+            // Dark mode toggle
+            darkModeToggle.addEventListener('change', toggleDarkMode);
+
+            // Click outside search bar to close it
+            document.addEventListener('click', (e) => {
+                if (!searchBar.contains(e.target) && e.target !== searchButton) {
+                    searchBar.classList.remove('active');
+                }
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                // Ctrl+S or Cmd+S to save
+                if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                    e.preventDefault();
+                    saveNote();
+                }
+                
+                // Escape to go back
+                if (e.key === 'Escape') {
+                    if (editorContainer.classList.contains('active')) {
+                        showNotesGrid();
+                    } else if (storyContainer.classList.contains('active')) {
+                        showNotesGrid();
+                    }
+                }
+            });
+        }
+
+        // Create ripple effect
+        function createRippleEffect(event, element) {
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple');
+            element.appendChild(ripple);
+            
+            const rect = element.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${event.clientX - rect.left - size/2}px`;
+            ripple.style.top = `${event.clientY - rect.top - size/2}px`;
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        }
+
+        // Update active menu item
+        function updateActiveMenuItem(activeItem) {
+            document.querySelectorAll('.sidebar-menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            activeItem.classList.add('active');
+        }
+
+        // Update content title
+        function updateContentTitle(title) {
+            contentTitle.textContent = title;
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            sidebar.classList.toggle('active');
+            mainContent.classList.toggle('expanded');
+        }
+
+        // Toggle search bar
+        function toggleSearch() {
+            searchBar.classList.toggle('active');
+            if (searchBar.classList.contains('active')) {
+                searchInput.focus();
+            }
+        }
+
+        // Search notes
+        function searchNotes() {
+            const query = searchInput.value.toLowerCase();
+            if (query === '') {
+                loadNotes();
+                return;
+            }
+
+            const filtered = notes.filter(note => {
+                const title = note.title ? note.title.toLowerCase() : '';
+                const content = note.content ? note.content.toLowerCase() : '';
+                return title.includes(query) || content.includes(query);
+            });
+
+            displayNotes(filtered);
+        }
+
+        // Toggle sort order
+        function toggleSortOrder() {
+            sortOrder = sortOrder === 'newest' ? 'oldest' : 'newest';
+            sortButton.title = `Urutkan: ${sortOrder === 'newest' ? 'Terbaru' : 'Terlama'}`;
+            sortButton.innerHTML = `<i class="fas fa-sort-amount-${sortOrder === 'newest' ? 'down' : 'up'}"></i>`;
+            loadNotes();
+            showToast(`Diurutkan berdasarkan: ${sortOrder === 'newest' ? 'Terbaru' : 'Terlama'}`);
+        }
+
+        // Toggle pinned filter
+        function togglePinnedFilter() {
+            showPinnedOnly = !showPinnedOnly;
+            filterButton.title = showPinnedOnly ? 'Tampilkan semua' : 'Tampilkan favorit saja';
+            filterButton.innerHTML = `<i class="fas fa-filter${showPinnedOnly ? '' : '-circle-xmark'}"></i>`;
+            loadNotes();
+            showToast(showPinnedOnly ? 'Menampilkan favorit saja' : 'Menampilkan semua catatan');
+        }
+
+        // Create new note
+        function createNewNote() {
+            currentNoteId = null;
+            editorTitle.value = '';
+            editorContent.innerHTML = '';
+            showEditor();
+            updateWordCount();
+            editorTitle.focus();
+        }
+
+        // Show editor
+        function showEditor() {
+            contentArea.style.display = 'none';
+            editorContainer.classList.add('active');
+            storyContainer.classList.remove('active');
+        }
+
+        // Show notes grid
+        function showNotesGrid() {
+            contentArea.style.display = 'block';
+            editorContainer.classList.remove('active');
+            storyContainer.classList.remove('active');
+            loadNotes();
+        }
+
+        // Show story
+        function showStory() {
+            contentArea.style.display = 'none';
+            editorContainer.classList.remove('active');
+            storyContainer.classList.add('active');
+        }
+
+        // Load saved notes
+        function loadNotes() {
+            notes = JSON.parse(localStorage.getItem('notes')) || [];
+            
+            // Filter notes based on view mode
+            if (viewMode === 'favorites') {
+                filteredNotes = notes.filter(note => note.pinned);
+            } else if (viewMode === 'tags') {
+                filteredNotes = notes.filter(note => note.tags && note.tags.length > 0);
+            } else {
+                filteredNotes = [...notes];
+            }
+            
+            // Apply pinned filter if active
+            if (showPinnedOnly) {
+                filteredNotes = filteredNotes.filter(note => note.pinned);
+            }
+            
+            displayNotes(filteredNotes);
+        }
+
+        // Display notes in grid
+        function displayNotes(notesToDisplay) {
+            notesGrid.innerHTML = '';
+
+            if (notesToDisplay.length === 0) {
+                let emptyMessage = '';
+                if (viewMode === 'favorites') {
+                    emptyMessage = '<h3>Belum ada catatan favorit</h3><p>Pin catatan untuk menambahkannya ke favorit</p>';
+                } else if (viewMode === 'tags') {
+                    emptyMessage = '<h3>Belum ada catatan dengan tag</h3><p>Tambahkan tag pada catatan Anda</p>';
+                } else if (showPinnedOnly) {
+                    emptyMessage = '<h3>Tidak ada catatan favorit</h3><p>Pin beberapa catatan untuk melihatnya di sini</p>';
+                } else {
+                    emptyMessage = '<h3>Tidak ada catatan</h3><p>Mulai dengan membuat catatan baru</p>';
+                }
+                
+                notesGrid.innerHTML = `
+                    <div class="empty-notes">
+                        <div class="empty-notes-icon">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        ${emptyMessage}
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort notes
+            notesToDisplay.sort((a, b) => {
+                const dateA = new Date(a.date);
+                const dateB = new Date(b.date);
+                return sortOrder === 'newest' ? dateB - dateA : dateA - dateB;
+            });
+
+            notesToDisplay.forEach((note, index) => {
+                const originalIndex = notes.findIndex(n => n.date === note.date);
+                const date = new Date(note.date);
+                const formattedDate = date.toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                // Extract first image for thumbnail if exists
+                let thumbnail = '';
+                const imgMatch = note.content.match(/<img[^>]+src="([^">]+)"/);
+                if (imgMatch) {
+                    thumbnail = `<div class="note-thumbnail" style="background-image: url('${imgMatch[1]}')"></div>`;
+                }
+
+                // Create plain text preview
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = note.content;
+                const plainText = tempDiv.textContent || tempDiv.innerText || '';
+                const previewText = plainText.length > 150 
+                    ? plainText.substring(0, 150) + '...' 
+                    : plainText;
+
+                const noteElement = document.createElement('div');
+                noteElement.className = `note-card ${note.pinned ? 'pinned' : ''}`;
+                noteElement.innerHTML = `
+                    ${thumbnail}
+                    <div class="note-card-header">
+                        <div>
+                            <h3 class="note-title">${note.title || 'Catatan Tanpa Judul'}</h3>
+                            <div class="note-date">${formattedDate}</div>
+                        </div>
+                    </div>
+                    <div class="note-content">${previewText}</div>
+                    <div class="note-actions">
+                        <button class="note-action" data-id="${originalIndex}" data-action="pin" title="${note.pinned ? 'Lepas dari favorit' : 'Tambahkan ke favorit'}">
+                            <i class="fas fa-thumbtack ${note.pinned ? 'active' : ''}"></i>
+                        </button>
+                        <button class="note-action" data-id="${originalIndex}" data-action="delete" title="Hapus catatan">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+
+                noteElement.addEventListener('click', (e) => {
+                    // Don't open note if clicking on actions
+                    if (e.target.closest('.note-action')) return;
+                    
+                    currentNoteId = originalIndex;
+                    editorTitle.value = note.title || '';
+                    editorContent.innerHTML = note.content;
+                    showEditor();
+                    updateWordCount();
+                });
+
+                // Add event listeners for actions
+                noteElement.querySelector('[data-action="pin"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    togglePinNote(originalIndex);
+                });
+
+                noteElement.querySelector('[data-action="delete"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteNote(originalIndex);
+                });
+
+                notesGrid.appendChild(noteElement);
+            });
+        }
+
+        // Save note
+        function saveNote() {
+            const title = editorTitle.value.trim();
+            const content = editorContent.innerHTML.trim();
+            
+            if (!content) {
+                showToast('Catatan tidak boleh kosong', 'error');
+                return;
+            }
+
+            const now = new Date();
+            const note = {
+                title,
+                content,
+                date: now.toISOString(),
+                pinned: false
+            };
+
+            if (currentNoteId !== null) {
+                // Update existing note
+                notes[currentNoteId] = note;
+                showToast('Catatan diperbarui!', 'success');
+            } else {
+                // Add new note
+                notes.unshift(note);
+                currentNoteId = 0;
+                showToast('Catatan disimpan!', 'success');
+            }
+
+            localStorage.setItem('notes', JSON.stringify(notes));
+            showNotesGrid();
+        }
+
+        // Toggle pin note
+        function togglePinNote(index) {
+            notes[index].pinned = !notes[index].pinned;
+            localStorage.setItem('notes', JSON.stringify(notes));
+            loadNotes();
+            showToast(notes[index].pinned ? 'Ditambahkan ke favorit' : 'Dihapus dari favorit', 'success');
+        }
+
+        // Delete note
+        function deleteNote(index) {
+            if (confirm('Apakah Anda yakin ingin menghapus catatan ini?')) {
+                notes.splice(index, 1);
+                localStorage.setItem('notes', JSON.stringify(notes));
+                loadNotes();
+                showToast('Catatan dihapus', 'success');
+                if (editorContainer.classList.contains('active')) {
+                    showNotesGrid();
+                }
+            }
+        }
+
+        // Update word count
+        function updateWordCount() {
+            const text = editorContent.textContent || '';
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            wordCount.textContent = `${words} kata`;
+        }
+
+        // Load story
+        function loadStory(storyId) {
+            currentStoryId = storyId;
+            currentChapter = 1;
+            
+            const story = stories[storyId];
+            storyTitle.textContent = story.title;
+            storyAuthor.textContent = story.author;
+            
+            showStory();
+            loadStoryChapter(storyId, currentChapter);
+        }
+
+        // Load story chapter
+        function loadStoryChapter(storyId, chapter) {
+            const story = stories[storyId];
+            const chapterData = story.content[chapter - 1];
+            
+            // Update progress bar
+            const progress = (chapter / story.chapters) * 100;
+            storyProgress.style.width = `${progress}%`;
+            
+            // Update navigation buttons
+            prevChapter.disabled = chapter === 1;
+            nextChapter.disabled = chapter === story.chapters;
+            
+            // Create chapter content
+            let contentHTML = `<h2 class="story-chapter">${chapterData.title}</h2>`;
+            contentHTML += `<div class="story-text">${chapterData.text}</div>`;
+            
+            storyContent.innerHTML = contentHTML;
+            
+            // Scroll to top
+            storyContent.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            toast.className = `toast ${type}`;
+            toastMessage.textContent = message;
+            toast.querySelector('.toast-icon').className = `fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} toast-icon`;
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                toast.classList.add('hide');
+                
+                setTimeout(() => {
+                    toast.classList.remove('hide');
+                }, 300);
+            }, 3000);
+        }
+
+        // Check dark mode preference
+        function checkDarkModePreference() {
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const savedMode = localStorage.getItem('darkMode');
+            
+            if (savedMode !== null) {
+                darkMode = savedMode === 'true';
+            } else {
+                darkMode = prefersDark;
+            }
+            
+            applyDarkMode();
+            darkModeToggle.checked = darkMode;
+        }
+
+        // Toggle dark mode
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            localStorage.setItem('darkMode', darkMode);
+            applyDarkMode();
+            showToast(`Mode ${darkMode ? 'Gelap' : 'Terang'} diaktifkan`);
+        }
+
+        // Apply dark mode styles
+        function applyDarkMode() {
+            if (darkMode) {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
